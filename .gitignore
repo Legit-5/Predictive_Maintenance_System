@@ -1,0 +1,80 @@
+# ============================================================
+# .gitignore — Predictive Maintenance System
+# ============================================================
+
+# ── Python ──────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+wheels/
+pip-wheel-metadata/
+*.spec
+
+# ── Virtual Environments ────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# ── Jupyter ─────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ── Data Files (large) ──────────────────────────────────────
+data/*.csv
+data/*.xlsx
+data/*.parquet
+data/*.feather
+data/*.pkl
+data/*.h5
+
+# ── Saved Models (large binaries) ───────────────────────────
+saved_models/*.joblib
+saved_models/*.pkl
+saved_models/*.h5
+saved_models/*.pt
+saved_models/*.pth
+
+# ── Reports & Generated Files ───────────────────────────────
+reports/*.log
+reports/*.pdf
+reports/*.html
+reports/prediction_history.json
+reports/predictions.csv
+
+# ── IDE / Editor ────────────────────────────────────────────
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.spyderproject.cfg
+.spyproject/
+*.code-workspace
+
+# ── OS / System ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# ── Streamlit ────────────────────────────────────────────────
+.streamlit/secrets.toml
+
+# ── Temporary / Misc ────────────────────────────────────────
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+.cache/

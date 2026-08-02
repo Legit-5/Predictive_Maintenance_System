@@ -1,0 +1,125 @@
+# ============================================================
+# Predictive Maintenance System — Master Configuration
+# ============================================================
+
+project:
+  name: "Predictive Maintenance System"
+  version: "1.0.0"
+  description: "AI-powered predictive maintenance using AI4I 2020 dataset"
+  author: "ML Engineering Team"
+
+# ── Dataset Configuration ────────────────────────────────────
+dataset:
+  # Auto-detect dataset from this folder (no hardcoded filename)
+  data_dir: "D:/Predictive Maintenance Dataset"
+  # Fallback local copy after first load
+  local_cache: "data/dataset.csv"
+  target_column: "Machine failure"
+  uid_column: "UDI"
+  product_id_column: "Product ID"
+  machine_type_column: "Type"
+  # Columns to drop before modeling
+  drop_columns:
+    - "UDI"
+    - "Product ID"
+    - "TWF"
+    - "HDF"
+    - "PWF"
+    - "OSF"
+    - "RNF"
+
+# ── Feature Names ────────────────────────────────────────────
+features:
+  numerical:
+    - "Air temperature [K]"
+    - "Process temperature [K]"
+    - "Rotational speed [rpm]"
+    - "Torque [Nm]"
+    - "Tool wear [min]"
+  categorical:
+    - "Type"
+  engineered:
+    - "Temp_Difference"
+    - "Rotational_Stress_Index"
+    - "Power_Usage_Score"
+    - "Wear_Index"
+    - "Process_Load"
+    - "Thermal_Efficiency"
+    - "Mechanical_Load"
+    - "Normalized_Torque"
+    - "Operational_Stress_Score"
+    - "Machine_Health_Score"
+
+# ── Preprocessing ────────────────────────────────────────────
+preprocessing:
+  test_size: 0.2
+  random_state: 42
+  stratify: true
+  scaler: "StandardScaler"          # StandardScaler | MinMaxScaler | RobustScaler
+  handle_imbalance: true
+  imbalance_strategy: "SMOTE"       # SMOTE | RandomOverSampler | class_weight
+
+# ── Model Training ───────────────────────────────────────────
+training:
+  random_state: 42
+  cv_folds: 5
+  scoring_metric: "f1"              # Primary metric for model selection
+  n_jobs: -1
+  verbose: 1
+  models:
+    - "LogisticRegression"
+    - "DecisionTree"
+    - "RandomForest"
+    - "GradientBoosting"
+    - "XGBoost"
+    - "LightGBM"
+    - "CatBoost"
+    - "SVM"
+    - "KNN"
+    - "ExtraTrees"
+
+# ── Saved Models ─────────────────────────────────────────────
+model_paths:
+  best_model: "saved_models/best_model.joblib"
+  preprocessor: "saved_models/preprocessor.joblib"
+  feature_names: "saved_models/feature_names.joblib"
+  label_encoder: "saved_models/label_encoder.joblib"
+  model_metrics: "saved_models/model_metrics.joblib"
+  rul_model: "saved_models/rul_model.joblib"
+
+# ── Reports ──────────────────────────────────────────────────
+reports:
+  eda_report: "reports/eda_report.html"
+  model_report: "reports/model_report.pdf"
+  predictions_csv: "reports/predictions.csv"
+
+# ── Cost Analysis ─────────────────────────────────────────────
+cost_analysis:
+  cost_per_failure: 50000          # USD per unplanned failure
+  cost_per_maintenance: 5000       # USD per planned maintenance
+  downtime_hours_per_failure: 24   # Hours of downtime per failure
+  hourly_production_loss: 2000     # USD per hour of downtime
+  false_positive_cost: 1000        # Cost of unnecessary maintenance
+  maintenance_reduction_pct: 0.75  # 75% of failures prevented
+
+# ── RUL (Remaining Useful Life) ───────────────────────────────
+rul:
+  max_tool_wear: 250               # Maximum tool wear before replacement (min)
+  critical_threshold: 0.25         # Below 25% health → Critical
+  warning_threshold: 0.50          # Below 50% health → Warning
+  healthy_threshold: 0.75          # Above 75% → Healthy
+
+# ── Dashboard ─────────────────────────────────────────────────
+dashboard:
+  theme: "dark"
+  page_title: "Predictive Maintenance System"
+  page_icon: "⚙️"
+  layout: "wide"
+  sidebar_state: "expanded"
+
+# ── Logging ───────────────────────────────────────────────────
+logging:
+  level: "INFO"                    # DEBUG | INFO | WARNING | ERROR
+  log_file: "reports/system.log"
+  rotation: "10 MB"
+  retention: "30 days"
