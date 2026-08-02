@@ -220,7 +220,8 @@ def _load_or_train(config: Dict[str, Any], df_eng: pd.DataFrame) -> bool:
                     "F1 Score": r["f1"], "ROC AUC": r["roc_auc"],
                     "CV F1 Mean": r["cv_mean"], "Train (s)": r["train_time_s"],
                 } for r in results]
-                st.session_state["comparison_df"] = _pd.DataFrame(rows).sort_values(
+                # FIX Bug 1: _pd was never defined; the correct alias is pd (imported at top)
+                st.session_state["comparison_df"] = pd.DataFrame(rows).sort_values(
                     "F1 Score", ascending=False
                 ).reset_index(drop=True)
                 best = max(results, key=lambda r: r["f1"])

@@ -41,6 +41,7 @@ from sklearn.ensemble import (
 from sklearn.svm import SVC
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.base import clone  # FIX Bug 11: needed to avoid CV data leakage
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score,
     f1_score, roc_auc_score,
@@ -51,7 +52,7 @@ from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
 from catboost import CatBoostClassifier
 
-from src.utils import save_artifact, timer
+from src.utils import save_artifact, timer, PROJECT_ROOT  # FIX Bug 5: import PROJECT_ROOT
 
 warnings.filterwarnings("ignore")
 
@@ -106,11 +107,11 @@ def get_model_registry(
             max_depth=5,
             random_state=random_state,
         ),
+        # FIX Bug 2: use_label_encoder was removed in XGBoost 2.0+; removed to prevent TypeError
         "XGBoost": XGBClassifier(
             n_estimators=200,
             learning_rate=0.05,
             max_depth=6,
-            use_label_encoder=False,
             eval_metric="logloss",
             random_state=random_state,
             n_jobs=n_jobs,
@@ -217,8 +218,10 @@ def train_single_model(
     auc  = roc_auc_score(y_test, y_proba)
 
     # ── Cross-val (on training folds, no data leakage) ────────
+    # FIX Bug 11: clone(model) creates an unfitted copy so CV doesn't use the already-fitted model,
+    # which would cause data leakage and inflated CV scores.
     cv_scores = cross_val_score(
-        model, X_train, y_train, cv=cv,
+        clone(model), X_train, y_train, cv=cv,
         scoring="f1", n_jobs=-1,
     )
 
@@ -426,8 +429,10 @@ def run_training(
     fi_df = get_feature_importance(best_result["model"], feature_names)
 
     if save_models:
-        save_artifact(best_result["model"],  mp["best_model"])
-        save_artifact(results,               mp["model_metrics"])
+        # FIX Bug 5: Prefix save paths with PROJECT_ROOT so they resolve correctly
+        # regardless of the current working directory when Streamlit runs.
+        save_artifact(best_result["model"],  PROJECT_ROOT / mp["best_model"])
+        save_artifact(results,               PROJECT_ROOT / mp["model_metrics"])
         logger.info("Best model and metrics saved ✔")
 
     return {

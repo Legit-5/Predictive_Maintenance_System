@@ -40,7 +40,7 @@ from sklearn.preprocessing import (
 from imblearn.over_sampling import SMOTE, RandomOverSampler
 from imblearn.pipeline import Pipeline as ImbPipeline
 
-from src.utils import load_config, save_artifact, timer
+from src.utils import load_config, save_artifact, timer, PROJECT_ROOT  # FIX Bug 4: import PROJECT_ROOT for absolute save paths
 
 warnings.filterwarnings("ignore")
 
@@ -152,14 +152,17 @@ def handle_missing_values(df: pd.DataFrame) -> pd.DataFrame:
     for col in num_cols:
         n_miss = df[col].isna().sum()
         if n_miss:
-            df[col].fillna(df[col].median(), inplace=True)
+            # FIX Bug 3: Avoid chained assignment (df[col].fillna(..., inplace=True)).
+            # In pandas 2.x this raises ChainedAssignmentError. Use explicit re-assignment.
+            df[col] = df[col].fillna(df[col].median())
             logger.debug(f"  Imputed {n_miss} NaNs in '{col}' (median)")
 
     # Categorical: mode
     for col in cat_cols:
         n_miss = df[col].isna().sum()
         if n_miss:
-            df[col].fillna(df[col].mode()[0], inplace=True)
+            # FIX Bug 3: Same chained-assignment fix for categorical columns.
+            df[col] = df[col].fillna(df[col].mode()[0])
             logger.debug(f"  Imputed {n_miss} NaNs in '{col}' (mode)")
 
     logger.info("Missing-value handling complete ✔")
@@ -497,10 +500,12 @@ def run_preprocessing(
     # ── Persist artifacts ─────────────────────────────────────
     if save_pipeline:
         mp = config["model_paths"]
-        save_artifact(preprocessor,   mp["preprocessor"])
-        save_artifact(feature_names,  mp["feature_names"])
+        # FIX Bug 4: Use PROJECT_ROOT / path to get absolute paths that work
+        # regardless of the current working directory (CWD) when Streamlit runs.
+        save_artifact(preprocessor,   PROJECT_ROOT / mp["preprocessor"])
+        save_artifact(feature_names,  PROJECT_ROOT / mp["feature_names"])
         if le:
-            save_artifact(le, mp["label_encoder"])
+            save_artifact(le, PROJECT_ROOT / mp["label_encoder"])
 
     return {
         "X_train_proc":  X_train_proc,

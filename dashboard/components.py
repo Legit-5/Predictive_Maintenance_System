@@ -559,10 +559,16 @@ def maintenance_schedule_table(df_pred: pd.DataFrame) -> pd.DataFrame:
             keep.append(col)
 
     df_sched = df_pred[keep].copy()
-    df_sched = df_sched.sort_values(
-        ["Maintenance_Priority", "Failure_Probability"],
-        ascending=[True, False],
-    ).reset_index(drop=True)
+
+    # FIX Bug 7: sort_values crashes with KeyError when Failure_Probability is absent.
+    # The df passed in comes from df_eng (health data), NOT from batch prediction output,
+    # so Failure_Probability may not exist. Only sort by columns that are present.
+    sort_cols = [c for c in ["Maintenance_Priority", "Failure_Probability"]
+                 if c in df_sched.columns]
+    sort_asc  = [True, False][:len(sort_cols)]
+    if sort_cols:
+        df_sched = df_sched.sort_values(sort_cols, ascending=sort_asc)
+    df_sched = df_sched.reset_index(drop=True)
 
     return df_sched
 
